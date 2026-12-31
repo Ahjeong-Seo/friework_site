@@ -47,12 +47,14 @@ const drop = (id) => redis(["HDEL", "wall:items", id], ["ZREM", "wall:order", id
 
 async function guard(work) {
   if (!URL_() || !TOKEN())
-    return reply(503, { error: "게시판 저장소가 아직 연결되지 않았어요." });
+    return reply(503, { error: "게시판 저장소가 연결되지 않았습니다." });
   try {
     return await work();
   } catch (e) {
     console.error(e);
-    return reply(500, { error: "잠시 후 다시 시도해주세요." });
+    return reply(500, {
+      error: "오류가 발생했습니다. 잠시 후 다시 시도하시기 바랍니다.",
+    });
   }
 }
 
@@ -73,27 +75,29 @@ export function GET() {
 export function POST(req) {
   return guard(async () => {
     const raw = await req.text();
-    if (raw.length > 1000) return reply(413, { error: "내용이 너무 길어요." });
+    if (raw.length > 1000) return reply(413, { error: "내용이 너무 깁니다." });
     let body;
     try {
       body = JSON.parse(raw);
     } catch {
-      return reply(400, { error: "잘못된 요청이에요." });
+      return reply(400, { error: "잘못된 요청입니다." });
     }
     const who = visitor(req);
     if (body?.report !== undefined) {
-      if (!okId(body.report)) return reply(400, { error: "잘못된 요청이에요." });
+      if (!okId(body.report)) return reply(400, { error: "잘못된 요청입니다." });
       const key = "wall:reports:" + who;
       const [count] = await redis(["INCR", key], ["EXPIRE", key, "3600"]);
       if (count > REPORTS_PER_HOUR)
-        return reply(429, { error: "신고가 너무 많아요. 나중에 해주세요." });
+        return reply(429, {
+          error: "신고 횟수를 초과했습니다. 나중에 다시 시도하시기 바랍니다.",
+        });
       await drop(body.report);
       return reply(200, { ok: true });
     }
     const item = tidy(body, false);
-    if (!item) return reply(400, { error: "올릴 수 없는 내용이에요." });
+    if (!item) return reply(400, { error: "올릴 수 없는 내용입니다." });
     const [free] = await redis(["SET", "wall:wait:" + who, "1", "NX", "EX", "5"]);
-    if (!free) return reply(429, { error: "5초 뒤에 다시 쏴주세요." });
+    if (!free) return reply(429, { error: "5초 후에 다시 쏠 수 있습니다." });
     const id = randomBytes(8).toString("hex");
     const key = randomBytes(12).toString("hex");
     const [, , old] = await redis(
@@ -112,17 +116,17 @@ export function DELETE(req) {
     const q = new URL(req.url).searchParams;
     const admin = isAdmin(req);
     if (q.get("all") === "1") {
-      if (!admin) return reply(403, { error: "관리자 키가 맞지 않아요." });
+      if (!admin) return reply(403, { error: "관리자 키가 일치하지 않습니다." });
       await redis(["DEL", "wall:items", "wall:order"]);
       return reply(200, { ok: true });
     }
     const id = q.get("id");
-    if (!okId(id)) return reply(400, { error: "잘못된 요청이에요." });
+    if (!okId(id)) return reply(400, { error: "잘못된 요청입니다." });
     if (!admin) {
       const [row] = await redis(["HGET", "wall:items", id]);
       const given = req.headers.get("x-item-key") || "";
       if (row && JSON.parse(row).key !== hash(given)) {
-        return reply(403, { error: "지울 권한이 없어요." });
+        return reply(403, { error: "삭제 권한이 없습니다." });
       }
     }
     await drop(id);

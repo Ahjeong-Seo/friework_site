@@ -93,7 +93,13 @@ Painted fireworks on deep navy with red and orange accents.
           overflow: hidden;
           cursor: crosshair;
           touch-action: manipulation;
-          background: linear-gradient(#070b24, #141f58 62%, #2b3b8c);
+          background: linear-gradient(var(--top), var(--mid) 45%, var(--low) 82%);
+          --top: #070b24;
+          --mid: #141f58;
+          --low: #2b3b8c;
+          --hill: #1a2662;
+          --sea: #0d1540;
+          --steel: #5566b8;
         }
         #sky svg,
         #sky canvas {
@@ -158,7 +164,7 @@ Painted fireworks on deep navy with red and orange accents.
           margin: 0;
           text-align: center;
           color: #ffe9a8;
-          font-size: 18px;
+          font-size: 19px;
           pointer-events: none;
           opacity: 0;
           transition: opacity 0.6s;
@@ -183,8 +189,8 @@ Painted fireworks on deep navy with red and orange accents.
         <p id="wish" role="status"></p>
         <div id="msg">
           <h1>새해 복 많이 받으세요</h1>
-          <p>하늘을 누르면 폭죽이 터져요</p>
-          <p>이상한 폭죽은 꾹 눌러 신고해주세요</p>
+          <p>하늘을 누르면 폭죽이 터집니다.</p>
+          <p>부적절한 폭죽은 길게 눌러 신고할 수 있습니다.</p>
         </div>
         <button id="only" type="button" aria-pressed="false">내 것만 보기</button>
       </main>
@@ -359,7 +365,7 @@ Painted fireworks on deep navy with red and orange accents.
       }
     </style>
     <div class="over" id="pad" role="dialog" aria-label="폭죽 모양 그리기" hidden>
-      <p>손가락이나 마우스로 그려보세요</p>
+      <p>손가락이나 마우스로 모양을 그립니다.</p>
       <div id="grid"></div>
       <div class="row">
         <button id="wipe" type="button">다 지우기</button>
@@ -367,11 +373,11 @@ Painted fireworks on deep navy with red and orange accents.
       </div>
     </div>
     <div class="over" id="ask" role="dialog" aria-label="폭죽 신고" hidden>
-      <p>이 폭죽을 신고할까요?</p>
+      <p>이 폭죽을 신고하시겠습니까?</p>
       <p id="what"></p>
       <div class="row">
         <button id="no" type="button">취소</button>
-        <button id="yes" type="button">신고하고 지우기</button>
+        <button id="yes" type="button">신고 후 삭제</button>
       </div>
     </div>
     <div class="over" id="admin" role="dialog" aria-label="게시판 관리" hidden>
@@ -438,43 +444,20 @@ Painted fireworks on deep navy with red and orange accents.
         ) => `<path d="M${x - 17} 188L${x - 11} 34H${x - 3}V66H${x + 3}V34H${x + 11}
     L${x + 17} 188H${x + 8}V102Q${x} 90 ${x - 8} 102V188Z"/>`;
         const tints = ["#ffd84d", "#ff7a59", "#8fd0ff", "#f6f1e4", "#c77dff"];
-        const water = Array.from({ length: 46 }, (_, i) => {
+        const water = Array.from({ length: 64 }, (_, i) => {
           const x = (i * 197) % 1200,
-            y = 176 + ((i * 29) % 60),
+            y = 178 + ((i * 29) % 78),
             w = 30 + ((i * 41) % 70);
           return `<path stroke="${tints[i % 5]}" d="M${x} ${y}q${w / 2} -3 ${w} 0"/>`;
         }).join("");
-        const wear = [
-          "#3a2a6b",
-          "#7c2f55",
-          "#1f4f7d",
-          "#8a4a2c",
-          "#23306e",
-          "#5b2b6e",
-          "#22605f",
-        ];
-        const crowd = Array.from({ length: 27 }, (_, i) => {
-          const x = i * 46 + 4,
-            y = 214 + ((i * 17) % 20),
-            col = wear[(i * 3) % 7],
-            up = i % 3;
-          const arm = (s) =>
-            `M${x + s * 14} ${y + 26}Q${x + s * 24} ${y + 8} ${x + s * 19} ${y - 18}`;
-          const arms =
-            up === 0 ? arm(-1) + arm(1) : up === 1 ? arm(i % 2 ? 1 : -1) : "";
-          return `<path d="${arms}" fill="none" stroke="${col}" stroke-width="8"
-      stroke-linecap="round"/><path fill="${col}" d="M${x - 21} 262V${y + 34}
-      Q${x - 20} ${y + 15} ${x} ${y + 14}Q${x + 20} ${y + 15} ${x + 21} ${y + 34}V262Z"/>
-      <circle cx="${x}" cy="${y}" r="13" fill="#0b0f2a"/>`;
-        }).join("");
         $("town").innerHTML =
-          `<path fill="#1a2662" d="M0 172V150Q90 128 190 146T420 150T700 140
-    T960 150T1200 136V172Z"/><path fill="#0d1540" d="M0 170H1200V260H0Z"/>
+          `<path fill="var(--hill)" d="M0 172V150Q90 128 190 146T420 150T700 140
+    T960 150T1200 136V172Z"/><path fill="var(--sea)" d="M0 170H1200V260H0Z"/>
     <g fill="none" stroke-width="2.5" stroke-linecap="round" opacity=".6">${water}</g>
-    <g fill="#5566b8">${tower(360)}${tower(840)}<path d="M0 142H1200V151H0Z"/></g>
-    <path d="${hang}" stroke="#5566b8" fill="none"/>
-    <path d="${line}" stroke="#7283d2" stroke-width="3" fill="none"/>
-    <g fill="#ffe08a">${lamps}</g>${crowd}`;
+    <g fill="var(--steel)">${tower(360)}${tower(840)}<path d="M0 142H1200V151H0Z"/></g>
+    <path d="${hang}" stroke="var(--steel)" fill="none"/>
+    <path d="${line}" stroke="var(--steel)" stroke-width="3" fill="none"/>
+    <g fill="#ffe08a">${lamps}</g>`;
         $("stars").innerHTML = Array.from({ length: 70 }, (_, i) => {
           const x = R(0, 100).toFixed(1),
             y = R(0, 72).toFixed(1);
@@ -617,8 +600,12 @@ Painted fireworks on deep navy with red and orange accents.
         c.textBaseline = "middle";
         c.shadowColor = "#070b24";
         c.shadowBlur = 8;
+        c.strokeStyle = "#0a1030cc";
+        c.lineWidth = 3;
+        c.lineJoin = "round";
         w.lines.forEach((l) => {
           c.font = l.fs + "px " + FACE;
+          c.strokeText(l.text, w.x, l.y);
           c.fillText(l.text, w.x, l.y);
         });
         c.shadowBlur = 0;
@@ -656,45 +643,80 @@ Painted fireworks on deep navy with red and orange accents.
         words = words.filter((w) => (w.t += dt) < w.hold + 1.1);
         blooms.forEach(drawBloom);
         words.forEach(drawWord);
-        if (meteor) drawMeteor(dt);
+        meteors = meteors.filter((m) => m.t < 1);
+        meteors.forEach((m) => drawMeteor(m, dt));
         c.globalAlpha = 1;
         raf = 0;
-        if (meteor || words.length || rockets.length || blooms.length)
+        if (meteors.length || words.length || rockets.length || blooms.length)
           raf = requestAnimationFrame(tick);
       }
-      let meteor = null,
-        wishAt = performance.now() + R(9000, 15000);
-      function drawMeteor(dt) {
-        meteor.t += dt / 1.5;
-        const m = meteor,
-          p = calm ? 0.5 : m.t,
-          len = Math.min(240, W * 0.45);
-        const x = m.x + m.way * W * 0.75 * p,
-          y = m.y + H * 0.36 * p;
-        const a = Math.atan2(H * 0.36, m.way * W * 0.75);
-        const bx = x - Math.cos(a) * len,
-          by = y - Math.sin(a) * len;
-        const g = c.createLinearGradient(x, y, bx, by);
-        g.addColorStop(0, "#ffffff");
-        g.addColorStop(0.25, "#ffe9a8aa");
-        g.addColorStop(1, "#8fd0ff00");
-        c.globalAlpha = Math.max(0, Math.sin(Math.PI * Math.min(1, m.t)));
-        c.fillStyle = g;
-        c.beginPath();
-        c.moveTo(bx, by);
-        c.lineTo(x - Math.sin(a) * 2.6, y + Math.cos(a) * 2.6);
-        c.lineTo(x + Math.sin(a) * 2.6, y - Math.cos(a) * 2.6);
-        c.fill();
-        c.drawImage(bulb("#ffe9a8"), x - 14, y - 14, 28, 28);
-        if (m.t >= 1) meteor = null;
+      let meteors = [],
+        wishAt = performance.now() + R(5000, 9000);
+      function drawMeteor(m, dt) {
+        m.t += dt / m.life;
+        if (m.t < 0) return;
+        const p = calm ? 0.5 : m.t,
+          dx = m.way * W * 0.8,
+          dy = H * 0.42;
+        const x = m.x + dx * p,
+          y = m.y + dy * p,
+          a = Math.atan2(dy, dx);
+        const cs = Math.cos(a),
+          sn = Math.sin(a),
+          alpha = Math.sin(Math.PI * Math.min(1, m.t)) ** 0.5;
+        const tail = (len, w, near, mid, k) => {
+          const g = c.createLinearGradient(x, y, x - cs * len, y - sn * len);
+          g.addColorStop(0, near);
+          g.addColorStop(0.3, mid);
+          g.addColorStop(1, "#8fd0ff00");
+          c.globalAlpha = alpha * k;
+          c.fillStyle = g;
+          c.beginPath();
+          c.moveTo(x - cs * len, y - sn * len);
+          c.lineTo(x - sn * w, y + cs * w);
+          c.lineTo(x + sn * w, y - cs * w);
+          c.fill();
+        };
+        tail(m.len, m.w * 3, "#ffd98a", "#8fb8ff88", 0.45);
+        tail(m.len * 0.9, m.w, "#ffffff", "#fff3c4", 1);
+        c.globalAlpha = alpha;
+        const r = m.w * 6;
+        c.drawImage(bulb("#ffe9a8"), x - r, y - r, r * 2, r * 2);
+        for (let i = 1; i < 7; i++) {
+          const d = (i / 7) * m.len * 0.7,
+            q = Math.sin(i * 9 + m.t * 20) * m.w * 2.4,
+            z = 7 - i * 0.7;
+          c.globalAlpha = alpha * (1 - i / 8);
+          c.drawImage(
+            bulb("#ffe9a8"),
+            x - cs * d - sn * q - z,
+            y - sn * d + cs * q - z,
+            z * 2,
+            z * 2,
+          );
+        }
       }
       function wish() {
-        const way = Math.random() < 0.5 ? 1 : -1;
-        meteor = { t: 0, way, x: way > 0 ? W * 0.1 : W * 0.9, y: H * R(0.06, 0.2) };
+        const way = Math.random() < 0.5 ? 1 : -1,
+          n = 5 + ((Math.random() * 4) | 0);
+        meteors = Array.from({ length: n }, (_, i) => {
+          const far = i / (n - 1),
+            big = i === 0 ? 1 : R(0.55, 0.95),
+            life = R(1.6, 2.2);
+          return {
+            t: calm ? 0 : -i * R(0.12, 0.3),
+            way,
+            life,
+            w: 5 * big,
+            len: Math.min(420, W * 0.7) * big,
+            x: way > 0 ? W * (far * 0.75 - 0.15) : W * (1.15 - far * 0.75),
+            y: H * R(0, 0.3),
+          };
+        });
         $("wish").textContent = "*별똥별이 떨어집니다! 새해 소원을 비세요!";
         $("wish").classList.add("on");
-        setTimeout(() => $("wish").classList.remove("on"), 5000);
-        wishAt = performance.now() + R(30000, 60000);
+        setTimeout(() => $("wish").classList.remove("on"), 6000);
+        wishAt = performance.now() + R(25000, 45000);
         wake();
       }
       function shoot(x, y, done) {
@@ -994,7 +1016,10 @@ Painted fireworks on deep navy with red and orange accents.
           body: body && JSON.stringify(body),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.error || "잠시 후 다시 시도해주세요.");
+        if (!r.ok)
+          throw new Error(
+            d.error || "오류가 발생했습니다. 잠시 후 다시 시도하시기 바랍니다.",
+          );
         return d;
       }
       async function refresh() {
@@ -1027,8 +1052,8 @@ Painted fireworks on deep navy with red and orange accents.
       const hint = () =>
         say(
           live
-            ? "쏘면 여기 들어온 모두에게 보여요."
-            : "지금은 미리보기라 내 화면에서만 보여요.",
+            ? "폭죽을 쏘면 접속한 모두에게 보입니다."
+            : "미리보기 상태입니다. 내 화면에서만 보입니다.",
         );
       const button = (text, on, go) => {
         const b = document.createElement("button");
@@ -1114,19 +1139,19 @@ Painted fireworks on deep navy with red and orange accents.
         wall = wall.filter((m) => m.id !== o.id);
         if (o.id) hidden.add(o.id);
         keep();
-        say("지웠어요.");
+        say("삭제했습니다.");
       }
       async function send(o) {
         mine = [o, ...mine].slice(0, 60);
         keep();
         fire(o);
-        if (isDrawing(o.s)) return say("직접 그린 모양은 내 화면에서만 터져요.");
+        if (isDrawing(o.s)) return say("직접 그린 모양은 내 화면에서만 터집니다.");
         if (!live) return hint();
         try {
           Object.assign(o, await call("POST", "", o));
           wall.unshift({ ...tidy(o, false), id: o.id });
           keep();
-          say("쐈어요! 이제 모두에게 보여요.");
+          say("폭죽을 쏘았습니다. 이제 모두에게 보입니다.");
         } catch (e) {
           mine = mine.filter((m) => m !== o);
           keep();
@@ -1138,7 +1163,7 @@ Painted fireworks on deep navy with red and orange accents.
           n = anon ? "" : cut($("nick").value, 10);
         if (!t && kind === "t") return $("say").focus();
         if (bad(t) || bad(n))
-          return say("욕설, 링크, 아이디, 전화번호는 쏠 수 없어요.");
+          return say("욕설, 링크, 아이디, 전화번호는 사용할 수 없습니다.");
         const o = { t, k: kind };
         if (kind === "h") o.s = shape;
         if (n) o.n = n;
@@ -1152,9 +1177,9 @@ Painted fireworks on deep navy with red and orange accents.
       $("copy").onclick = async () => {
         try {
           await navigator.clipboard.writeText(address());
-          say("링크를 복사했어요.");
+          say("링크를 복사했습니다.");
         } catch {
-          say("복사가 안 됐어요. 트윗하기를 써주세요.");
+          say("복사하지 못했습니다. 트윗하기를 이용하시기 바랍니다.");
         }
       };
       let target = null;
@@ -1169,10 +1194,11 @@ Painted fireworks on deep navy with red and orange accents.
         const best = near.sort(
           (a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y),
         )[0];
-        if (!best) return say("신고할 폭죽 위를 꾹 눌러주세요.");
+        if (!best) return say("신고할 폭죽 위를 길게 누르면 됩니다.");
         if (mine.some((m) => m === best.o || (m.id && m.id === best.o.id)))
-          return say("내 폭죽은 아래 목록에서 지울 수 있어요.");
-        if (!live || !best.o.id) return say("게시판에 올라온 폭죽만 신고할 수 있어요.");
+          return say("내 폭죽은 목록에서 삭제할 수 있습니다.");
+        if (!live || !best.o.id)
+          return say("게시판에 올라온 폭죽만 신고할 수 있습니다.");
         target = best.o;
         $("what").textContent = label(target) + " (" + (target.n || "익명") + ")";
         $("ask").hidden = false;
@@ -1191,7 +1217,7 @@ Painted fireworks on deep navy with red and orange accents.
         );
         try {
           await call("POST", "", { report: id });
-          say("신고한 폭죽을 게시판에서 지웠어요.");
+          say("신고한 폭죽을 게시판에서 삭제했습니다.");
         } catch (e) {
           say(e.message);
         }
@@ -1205,11 +1231,7 @@ Painted fireworks on deep navy with red and orange accents.
         $("msg").hidden = true;
         nextAt = 0;
         if (!onlyMine) return hint();
-        say(
-          mine.length
-            ? "내가 쏜 폭죽만 보여요."
-            : "아직 쏜 폭죽이 없어요. 하나 쏴보세요!",
-        );
+        say(mine.length ? "내가 쏜 폭죽만 표시합니다." : "아직 쏜 폭죽이 없습니다.");
       };
 
       $("grid").innerHTML = "<i></i>".repeat(256);
@@ -1259,7 +1281,7 @@ Painted fireworks on deep navy with red and orange accents.
           if (path === "?all=1") wall = [];
           else hidden.add(id);
           wall = wall.filter((o) => o.id !== id);
-          $("anote").textContent = "지웠어요.";
+          $("anote").textContent = "삭제했습니다.";
         } catch (e) {
           $("anote").textContent = e.message;
         }
@@ -1283,7 +1305,7 @@ Painted fireworks on deep navy with red and orange accents.
       $("wipeall").onclick = () => {
         if (Date.now() - sure < 4000) return wipe("?all=1");
         sure = Date.now();
-        $("anote").textContent = "한 번 더 누르면 전부 지워져요.";
+        $("anote").textContent = "한 번 더 누르면 전부 삭제됩니다.";
       };
       $("aclose").onclick = () => {
         $("admin").hidden = true;
