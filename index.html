@@ -163,6 +163,7 @@ Painted fireworks on deep navy with red and orange accents.
         #msg p {
           margin: 8px 0 0;
         }
+        #calm,
         #only {
           position: absolute;
           top: 10px;
@@ -170,6 +171,11 @@ Painted fireworks on deep navy with red and orange accents.
           font-size: 14px;
           background: #0a1030b3;
         }
+        #calm {
+          right: auto;
+          left: 12px;
+        }
+        #calm[aria-pressed="true"],
         #only[aria-pressed="true"] {
           background: #f6f1e4;
           color: #0f1740;
@@ -215,6 +221,9 @@ Painted fireworks on deep navy with red and orange accents.
           <p>하늘을 누르면 폭죽이 터집니다.</p>
           <p>부적절한 폭죽은 길게 눌러 신고할 수 있습니다.</p>
         </div>
+        <button id="calm" type="button" aria-pressed="false" hidden>
+          움직임 줄이기
+        </button>
         <button id="only" type="button" aria-pressed="false">내 것만 보기</button>
       </main>
       <style>
@@ -427,7 +436,7 @@ Painted fireworks on deep navy with red and orange accents.
       const cv = $("cv"),
         c = cv.getContext("2d"),
         sky = $("sky");
-      const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      let calm = false;
       const R = (a, b) => a + Math.random() * (b - a);
       const pickOf = (a) => a[(Math.random() * a.length) | 0];
       const TAU = Math.PI * 2;
@@ -821,7 +830,7 @@ Painted fireworks on deep navy with red and orange accents.
         const o = document.createElement("canvas"),
           k = o.getContext("2d", { willReadFrequently: true });
         k.font = BLOCK;
-        const z = Math.min(1, (W * 0.84) / k.measureText(text).width),
+        const z = Math.min(1, (W * 0.84) / k.measureText(text).width, (W * 0.13) / 78),
           fs = 78 * z;
         o.width = Math.ceil(W);
         o.height = Math.ceil(fs * 1.5);
@@ -905,7 +914,7 @@ Painted fireworks on deep navy with red and orange accents.
       }
 
       function place(half, up, down) {
-        const roof = 8 + up,
+        const roof = 58 + up,
           floor = Math.max(roof, H - down - 10);
         const busy = [...words, ...blooms, ...rockets];
         let best = null,
@@ -934,8 +943,12 @@ Painted fireworks on deep navy with red and orange accents.
             const rad = text
               ? text.half
               : o.k === "s"
-                ? 46
-                : Math.min(o.k === "b" ? 130 : 96, W * 0.3, H * 0.25);
+                ? Math.min(46, W * 0.09)
+                : Math.min(
+                    o.k === "b" ? 130 : 96,
+                    W * (o.k === "b" ? 0.2 : 0.17),
+                    H * 0.18,
+                  );
             const up = text ? text.tall : rad,
               lines = [];
             let below = up + (text ? 12 : 22),
@@ -948,7 +961,7 @@ Painted fireworks on deep navy with red and orange accents.
               half = Math.max(half, (wide * z) / 2);
               below += z * 0.6 + 13;
             };
-            if (!text && o.t) add(o.t, o.k === "s" ? 16 : 20);
+            if (!text && o.t) add(o.t, o.k === "s" ? 15 : W < 500 ? 17 : 20);
             if (o.t) add(o.n || "익명", 13);
             const [x, y] = at || place(half, up, below);
             shoot(x, y, () => {
@@ -971,7 +984,7 @@ Painted fireworks on deep navy with red and orange accents.
                   col,
                   t: 0,
                   hold: 2.4,
-                  d: text ? text.d : 11,
+                  d: text ? text.d : Math.max(7.5, Math.min(11, rad / 8.5)),
                   pts: pts.map((q) => [q[0], q[1], R(-40, 40), R(-30, 30)]),
                   lines: lines.map((l) => ({ ...l, y: y + l.y })),
                 });
@@ -983,7 +996,7 @@ Painted fireworks on deep navy with red and orange accents.
       let press = null;
       sky.addEventListener("contextmenu", (e) => e.preventDefault());
       sky.addEventListener("pointerdown", (e) => {
-        if (e.target.id === "only" || e.button) return;
+        if (e.target.closest("button") || e.button) return;
         clearTimeout(press?.timer);
         const b = sky.getBoundingClientRect(),
           x = e.clientX - b.left,
@@ -1244,6 +1257,16 @@ Painted fireworks on deep navy with red and orange accents.
         } catch (e) {
           say(e.message);
         }
+      };
+      $("calm").hidden = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+      const setCalm = (on) => {
+        calm = on;
+        $("calm").setAttribute("aria-pressed", on);
+      };
+      setCalm(!$("calm").hidden && load("fw-calm") === "1");
+      $("calm").onclick = () => {
+        setCalm(!calm);
+        store("fw-calm", calm ? "1" : "0");
       };
       $("only").onclick = () => {
         onlyMine = !onlyMine;
