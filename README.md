@@ -19,6 +19,7 @@
 | `index.html` | 화면과 폭죽 애니메이션 |
 | `filter.js` | 입력 검사와 금지어 필터 (화면과 서버가 같이 사용) |
 | `api/wall.js` | 게시판 API (Vercel Function) |
+| `og.png` | 링크 미리보기 이미지 |
 | `package.json` | ES 모듈 설정 |
 
 설치할 npm 패키지나 빌드 과정은 없습니다. 게시판 데이터는 Upstash Redis에 저장합니다.
